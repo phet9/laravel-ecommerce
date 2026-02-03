@@ -10,6 +10,28 @@ use Illuminate\View\View;
 
 class ShopController extends Controller
 {
+    public function home(Request $request): View
+    {
+        $categorySlug = $request->query('category');
+
+        $products = Product::query()
+            ->where('is_active', true)
+            ->when($categorySlug, function ($query, $categorySlug) {
+                $query->whereHas('category', function ($categoryQuery) use ($categorySlug) {
+                    $categoryQuery->where('slug', $categorySlug);
+                });
+            })
+            ->with('category')
+            ->latest()
+            ->get();
+
+        return view('storefront.home', [
+            'products' => $products,
+            'categories' => Category::orderBy('name')->get(),
+            'activeCategory' => $categorySlug,
+        ]);
+    }
+
     public function index(Request $request): View
     {
         $categorySlug = $request->query('category');
@@ -21,6 +43,7 @@ class ShopController extends Controller
                     $categoryQuery->where('slug', $categorySlug);
                 });
             })
+            ->with('category')
             ->latest()
             ->get();
 

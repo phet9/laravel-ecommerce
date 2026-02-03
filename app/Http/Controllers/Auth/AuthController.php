@@ -39,7 +39,7 @@ class AuthController extends Controller
         if (Auth::attempt($credentials, $request->boolean('remember'))) {
             $request->session()->regenerate();
 
-            return redirect()->intended('/frontend/index.html');
+            return redirect()->intended(route('home'));
         }
 
         $user = User::where('email', $credentials['email'])->first();
@@ -67,10 +67,10 @@ class AuthController extends Controller
             'email' => $data['email'],
             'password' => Hash::make($data['password']),
             'role' => 'user',
-            'user_type' => 'pending',
+            'user_type' => 'user',
         ]);
 
-        return redirect()->route('login')->with('success', 'Registration complete. Please wait for admin approval.');
+        return redirect()->route('login')->with('success', 'Registration complete. You can login now.');
     }
 
     public function loginAdmin(Request $request): RedirectResponse
@@ -85,7 +85,7 @@ class AuthController extends Controller
         if (Auth::attempt($credentials, $request->boolean('remember'))) {
             $request->session()->regenerate();
 
-            return redirect()->intended('/admin');
+            return redirect()->intended(route('admin.dashboard'));
         }
 
         return back()->withErrors([

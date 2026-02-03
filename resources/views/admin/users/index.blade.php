@@ -34,6 +34,7 @@
                         <th>#</th>
                         <th>Name</th>
                         <th>Email</th>
+                        <th>Status</th>
                         <th>Joined</th>
                         <th class="text-end">Quick Approve</th>
                     </tr>
@@ -44,26 +45,39 @@
                             <td>{{ $user->id }}</td>
                             <td>{{ $user->name }}</td>
                             <td>{{ $user->email }}</td>
+                            <td>
+                                @if ($user->user_type === 'pending')
+                                    <span class="badge bg-warning text-dark">Pending</span>
+                                @elseif ($user->user_type === 'admin')
+                                    <span class="badge bg-danger">Admin</span>
+                                @else
+                                    <span class="badge bg-success">User</span>
+                                @endif
+                            </td>
                             <td>{{ $user->created_at?->format('d M Y') }}</td>
                             <td class="text-end">
-                                <form method="post" action="{{ route('admin.users.update', $user) }}" class="d-inline">
-                                    @csrf
-                                    @method('put')
-                                    <input type="hidden" name="user_type" value="user">
-                                    <button class="btn btn-sm btn-outline-success" type="submit">Approve User</button>
-                                </form>
-                                <form method="post" action="{{ route('admin.users.update', $user) }}" class="d-inline">
-                                    @csrf
-                                    @method('put')
-                                    <input type="hidden" name="user_type" value="admin">
-                                    <button class="btn btn-sm btn-outline-warning" type="submit">Make Admin</button>
-                                </form>
+                                @if ($user->user_type === 'pending')
+                                    <form method="post" action="{{ route('admin.users.update', $user) }}" class="d-inline">
+                                        @csrf
+                                        @method('put')
+                                        <input type="hidden" name="user_type" value="user">
+                                        <button class="btn btn-sm btn-outline-success" type="submit">Approve User</button>
+                                    </form>
+                                @endif
+                                @if ($user->user_type !== 'admin')
+                                    <form method="post" action="{{ route('admin.users.update', $user) }}" class="d-inline">
+                                        @csrf
+                                        @method('put')
+                                        <input type="hidden" name="user_type" value="admin">
+                                        <button class="btn btn-sm btn-outline-warning" type="submit">Make Admin</button>
+                                    </form>
+                                @endif
                                 <a href="{{ route('admin.users.edit', $user) }}" class="btn btn-sm btn-outline-primary">Edit</a>
                             </td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="5" class="text-center text-muted">No users yet.</td>
+                            <td colspan="6" class="text-center text-muted">No users yet.</td>
                         </tr>
                     @endforelse
                 </tbody>

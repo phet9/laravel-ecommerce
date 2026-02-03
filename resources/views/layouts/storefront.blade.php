@@ -49,8 +49,7 @@
     <header class="sf-header">
         <div class="container d-flex justify-content-between align-items-center">
             <div>
-                <a href="/frontend/index.html" class="fw-bold">Storefront</a>
-                <a href="{{ route('shop.index') }}">Shop</a>
+                <a href="{{ route('home') }}" class="fw-bold">Storefront</a>
             </div>
             <div>
                 <a href="{{ route('cart.index') }}">Cart <span class="sf-pill">{{ $cartCount }}</span></a>

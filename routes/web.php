@@ -12,9 +12,8 @@ use App\Http\Controllers\Storefront\CheckoutController;
 use App\Http\Controllers\Storefront\ShopController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return redirect('/frontend/index.html');
-});
+Route::get('/', [ShopController::class, 'home'])->name('home');
+Route::get('/frontend/index.html', [ShopController::class, 'home']);
 
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showUserLogin'])->name('login');
@@ -30,7 +29,9 @@ Route::post('/logout', [AuthController::class, 'logoutUser'])->middleware('auth'
 Route::post('/admin/logout', [AuthController::class, 'logoutAdmin'])->middleware('auth')->name('admin.logout');
 
 Route::middleware(['auth', 'role:admin'])->group(function () {
-    Route::get('/admin', [AdminController::class, 'index'])->name('admin.landing');
+    Route::get('/admin', function () {
+        return redirect()->route('admin.dashboard');
+    })->name('admin.landing');
     Route::get('/admin/dist/{path}', [AdminController::class, 'distHtml'])->where('path', '.*');
 
     Route::prefix('admin')->name('admin.')->group(function () {
@@ -46,7 +47,6 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     });
 });
 
-Route::get('/shop', [ShopController::class, 'index'])->name('shop.index');
 Route::get('/product/{product}', [ShopController::class, 'show'])->name('shop.show');
 
 Route::get('/cart', [CartController::class, 'index'])->name('cart.index');

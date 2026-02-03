@@ -13,9 +13,7 @@ class UserController extends Controller
     public function index(): View
     {
         return view('admin.users.index', [
-            'users' => User::where('user_type', 'pending')
-                ->orderByDesc('created_at')
-                ->get(),
+            'users' => User::orderByDesc('created_at')->get(),
             'counts' => [
                 'pending' => User::where('user_type', 'pending')->count(),
                 'user' => User::where('user_type', 'user')->count(),
